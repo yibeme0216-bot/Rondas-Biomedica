@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual de usuario - Gestión de Rondas Biomédicas</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; line-height:1.45; padding: 24px; color:#222 }
+    h1,h2,h3{ color:#0b4d73 }
+    pre{ background:#f4f4f4; padding:12px; border-radius:6px; overflow:auto }
+    code{ background:#f1f1f1; padding:2px 6px; border-radius:4px }
+    .note{background:#eef5ff;border-left:4px solid #80bfff;padding:12px;margin:12px 0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h1 class="mb-3">Manual de usuario — Gestión de Rondas Biomédicas</h1>
+        <p class="text-muted small mb-0">Versión: 1.0 — Fecha: 2025-11-17</p>
+      </div>
+          <div>
+            <a href="{{ base_url }}{% url 'manual_descargar' 'pdf' %}?download=1" class="btn btn-success me-2">Descargar PDF</a>
+          </div>
+    </div>
+
+    <h2>Descripción breve</h2>
+    <p>Este documento explica cómo usar, instalar y mantener el proyecto "Gestión de Rondas Biomédicas" (carpeta <code>ayuda/</code>). Incluye instrucciones para ejecutar el servidor, crear usuarios, diagnosticar problemas y usar los scripts de ayuda.</p>
+
+    <h2>Credenciales útiles (pruebas)</h2>
+    <ul>
+      <li><strong>Husi2025</strong> / Husi2025! (administrador en pruebas)</li>
+      <li><strong>Biomedica2025</strong> / Biomedica2025!</li>
+      <li>supervisor / super123</li>
+      <li>biomedico1..3 / bio123</li>
+      <li>Tecnologo1..4 / Tecnologo1! etc.</li>
+    </ul>
+
+    <h2>Uso — pasos esenciales (rápido y explicadito)</h2>
+    <h3>1) Ejecutar el servidor (desarrollo)</h3>
+    <pre><code>cd C:\Users\ASUS\Desktop\san.I\san.I\ayuda
+python manage.py runserver 127.0.0.1:8000 --noreload --verbosity 2</code></pre>
+    <p>Abre <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a> en el navegador.</p>
+
+    <h3>2) Crear usuarios</h3>
+    <pre><code>python manage.py crear_usuarios
+# o
+python .\actualizar_usuarios_oncologia.py</code></pre>
+
+    <h3>3) Restablecer contraseña</h3>
+    <pre><code>python manage.py shell
+from django.contrib.auth.models import User
+u = User.objects.get(username='Husi2025')
+u.set_password('NuevaPass123!')
+u.save()
+exit()</code></pre>
+
+    <h3>4) Diagnosticando ERR_CONNECTION_REFUSED</h3>
+    <p>Si al abrir el sitio ves <strong>ERR_CONNECTION_REFUSED</strong>, haz esto (como si fueras muy novato):</p>
+    <ol>
+      <li>Asegúrate de que el servidor esté corriendo en la misma máquina (la ventana donde ejecutaste runserver debe mostrar "Starting development server at http://127.0.0.1:8000/").</li>
+      <li>Abre otra PowerShell y copia y pega estas tres líneas (ejecútalas):
+        <pre><code>tasklist /FI "IMAGENAME eq python.exe"
+netstat -aon | findstr ":8000"
+powershell -NoProfile -Command "try { $r=Invoke-WebRequest -Uri 'http://127.0.0.1:8000' -UseBasicParsing -TimeoutSec 5; Write-Host $r.StatusCode } catch { Write-Host $_.Exception.Message }"</code></pre>
+      </li>
+      <li>Si ninguna muestra que el puerto 8000 está LISTENING o el Invoke-WebRequest falla, prueba con:
+        <pre><code>python -m http.server 8000</code></pre>
+        y abre <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>. Si esto tampoco funciona, revisa tu firewall/antivirus o ejecuta <code>diagnostico_local.ps1</code>.</li>
+      <li>Si quieres abrir temporalmente el puerto (solo mientras pruebas), ejecuta como Administrador:
+        <pre><code>powershell -ExecutionPolicy Bypass -File .\permitir_puerto_8000_admin.ps1</code></pre>
+        Y cuando termines: <pre><code>Remove-NetFirewallRule -DisplayName 'DevServer8000_Temporal'</code></pre>
+      </li>
+    </ol>
+
+    <h2>Descargar manual</h2>
+    <p>Si quieres descargar una copia del manual en tu equipo, usa los enlaces de descarga en el panel o estos enlaces directos cuando el servidor esté corriendo:</p>
+    <ul>
+      <li><a href="{{ base_url }}{% url 'manual_descargar' 'pdf' %}?download=1">Descargar Manual (PDF)</a></li>
+    </ul>
+
+    <div class="note">Consejo rápido: si necesitas el archivo en PDF y no tienes herramientas instaladas, abre el archivo HTML en el navegador y selecciona Imprimir → Guardar como PDF.</div>
+  <p class="mt-4">¿Quieres que lo convierta yo a PDF aquí? Puedo intentar generarlo si me confirmas y el entorno dispone de herramientas de conversión; de lo contrario te indico el paso a paso para Windows.</p>
+
+  <hr class="my-4">
+  <h2>Fragmentos de código importantes</h2>
+  <p>Debajo hay fragmentos de algunos archivos clave. Puedes copiar y pegar para entender cómo funciona cada parte. Si quieres más archivos, dímelo y los añado.</p>
+
+  <h3>1) `rondas/views.py` (fragmento)</h3>
+  <pre><code>{{ snippets.rondas_views|default:'No disponible'|escape }}</code></pre>
+
+  <h3>2) `rondas/urls.py`</h3>
+  <pre><code>{{ snippets.rondas_urls|default:'No disponible'|escape }}</code></pre>
+
+  <h3>3) `templates/base.html`</h3>
+  <pre><code>{{ snippets.base_template|default:'No disponible'|escape }}</code></pre>
+
+  <h3>4) `templates/rondas/panel.html`</h3>
+  <pre><code>{{ snippets.panel_template|default:'No disponible'|escape }}</code></pre>
+
+  <h3>5) `rondas/models.py`</h3>
+  <pre><code>{{ snippets.rondas_models|default:'No disponible'|escape }}</code></pre>
+
+  <h3>6) `rondas/forms.py`</h3>
+  <pre><code>{{ snippets.rondas_forms|default:'No disponible'|escape }}</code></pre>
+
+  <h3>7) `rondas/utils.py`</h3>
+  <pre><code>{{ snippets.rondas_utils|default:'No disponible'|escape }}</code></pre>
+  </div>
+</body>
+</html>
